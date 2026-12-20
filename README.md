@@ -13,8 +13,9 @@ the middle of the screen and is read aloud in Italian, and the child taps the ma
 - Every page change turns like a book page, including between questions.
 - Right first time: fireworks, a cheer, a tick in the tracker and a cookie that flies into the jar.
   The English meaning appears under the Italian word and is read aloud. Wrong first: a cross in the tracker.
-- Treats on the dashboard next to the child's buddy: 1 cookie per word right first time (replays earn more),
-  1 glass of milk per star (best stars per book).
+- Treats: 1 cookie per word right first time (replays earn more), 1 glass of milk per star (best stars per book).
+  The child's buddy rides a sleigh everywhere (dashboard, map trail, player cards). At the end of each level the
+  cookies and milk just won jump into the back of the sleigh, and the pile grows with the child's totals.
 - A book opens only when the one before it is finished **and** the child has enough cookies
   (`COOKIE_NEED` in `game.js`: 0, 10, 20, 30, 45, 55, 65, 80, 90, 100, 110, 120). Santa also needs 22 milk
   (`MILK_NEED`). Locked books show what they need.

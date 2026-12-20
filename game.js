@@ -29,6 +29,35 @@ const isOpen = (p, i) => {
 };
 const reach = p => LEVELS.reduce((r, _, i) => isOpen(p, i) ? i : r, 0);
 for (const p of S.players) if (typeof p.cookies !== 'number') p.cookies = points(p);
+// Cookies won during a level ride along in the play screen and are loaded onto the sleigh when the level ends.
+// A level left unfinished still keeps its cookies: they are banked when another level is started.
+// (pre = cookies an older version had already counted.)
+const pending = ip => ip && !ip.learn ? Math.max(0, (ip.score | 0) - (ip.pre | 0)) : 0;
+const bank = p => { const n = pending(p.inProgress); if (n) { p.cookies = (p.cookies | 0) + n; p.inProgress.pre = p.inProgress.score | 0; } };
+
+/* ---------------- The sleigh: the player's buddy rides it, with every cookie and milk won piled in the back ---------------- */
+const SL_BACK = '<svg class="sl-back" viewBox="0 0 160 100" aria-hidden="true"><path d="M11 24Q11 20 15 20H64Q70 20 70 27V46H11Z" fill="#A11D2E"/><path d="M75 34Q75 27 82 27H88V52H75Z" fill="#A11D2E"/></svg>';
+const SL_FRONT = '<svg class="sl-front" viewBox="0 0 160 100" aria-hidden="true">' +
+  '<path d="M38 74V87M104 74V87" stroke="#D99A00" stroke-width="5" stroke-linecap="round"/>' +
+  '<path d="M20 87H122Q149 87 151 72Q152 63 143 65" fill="none" stroke="#FFC12E" stroke-width="5.5" stroke-linecap="round"/>' +
+  '<path d="M8 36Q8 30 14 30H64Q72 30 73 38L74 48H120Q130 48 134 40Q140 28 150 31Q158 35 152 46Q144 76 112 76H30Q8 76 8 58Z" fill="#D7263D"/>' +
+  '<path d="M8 36Q8 30 14 30H64Q72 30 73 38L74 48H120Q130 48 134 40Q140 28 150 31" fill="none" stroke="#FFC12E" stroke-width="3.5" stroke-linejoin="round"/>' +
+  '<path d="M12 63Q14 69 30 69H112Q137 69 146 47" fill="none" stroke="#FFC12E" stroke-width="3" stroke-linecap="round"/>' +
+  '<circle cx="40" cy="51" r="7" fill="none" stroke="#FFC12E" stroke-width="2.5"/><circle cx="40" cy="51" r="2.5" fill="#FFC12E"/>' +
+  '<circle cx="104" cy="60" r="4" fill="#FFC12E"/></svg>';
+// Pile in the back grows with every treat won (up to 14 pictures), milk mixed in with the cookies.
+const SLOTS = [[-2, 0], [17, 0], [36, 0], [55, 0], [74, 0], [7, 24], [26, 24], [45, 24], [64, 24], [16, 46], [35, 46], [54, 46], [25, 66], [44, 66]];
+function cargo(ck, mk) {
+  const total = ck + mk; if (!total) return '';
+  const n = Math.min(SLOTS.length, Math.ceil(Math.sqrt(total) * 1.2));
+  let m = mk ? Math.max(1, Math.round(n * mk / total)) : 0; if (m >= n && ck) m = n - 1;
+  return SLOTS.slice(0, n).map(([x, y], i) => {
+    const isMilk = Math.floor((i + 1) * m / n) > Math.floor(i * m / n);
+    return `<span class="ci" style="left:${x}%;bottom:${y}%;transform:rotate(${((i * 37) % 30) - 15}deg)">${ICONS[isMilk ? '🥛' : '🍪']}</span>`;
+  }).join('');
+}
+const sleighHTML = (avatar, ck, mk) => `<div class="sleigh">${SL_BACK}<div class="sl-load">${cargo(ck, mk)}</div><div class="sl-av">${ICONS[avatar]}</div>${SL_FRONT}</div>`;
+const mySleigh = p => sleighHTML(p.avatar, p.cookies | 0, milk(p));
 // A level left half way through, kept so the child carries on from the same word.
 const resumable = p => {
   const ip = p?.inProgress, L = ip && LEVELS[ip.li];
@@ -212,7 +241,7 @@ function cheer(text) {
 }
 // A cookie jumps out of the picture and flies into the jar on the dashboard.
 function flyCookie(fromEl) {
-  const tgt = $('#play .dash .ck .ic'), a = fromEl.getBoundingClientRect(), b = tgt.getBoundingClientRect();
+  const tgt = $('#play .dash .ck'), a = fromEl.getBoundingClientRect(), b = tgt.getBoundingClientRect();
   const el = document.createElement('div'); el.className = 'flyck'; el.innerHTML = ICONS['🍪'];
   document.body.appendChild(el);
   const x0 = a.left + a.width / 2 - 32, y0 = a.top + a.height / 2 - 32, x1 = b.left + b.width / 2 - 32, y1 = b.top + b.height / 2 - 32;
@@ -230,7 +259,9 @@ function flyCookie(fromEl) {
 function renderDash() {
   const p = me(); if (!p) return;
   for (const d of document.querySelectorAll('.screen .dash')) {
-    d.querySelector('.av').innerHTML = ICONS[p.avatar]; d.querySelector('.nm').textContent = p.name;
+    d.querySelector('.sv').innerHTML = mySleigh(p); d.querySelector('.nm').textContent = p.name;
+    const g = d.querySelector('.gain'), n = d.closest('#play') && G ? Math.max(0, G.score - (G.pre | 0)) : 0;
+    g.hidden = !n; g.textContent = '+' + n;
     d.querySelector('.ck .ic').innerHTML = ICONS['🍪']; d.querySelector('.ck b').textContent = p.cookies | 0;
     d.querySelector('.mk .ic').innerHTML = ICONS['🥛']; d.querySelector('.mk b').textContent = milk(p);
     d.setAttribute('title', `${p.cookies | 0} cookies, ${milk(p)} milk`);
@@ -280,7 +311,7 @@ function turnPage(dir, change) {
 /* ---- Who plays ---- */
 function renderWho() {
   $('#players').innerHTML = S.players.map(p => `
-    <button class="pcard" data-id="${esc(p.id)}"><span class="av">${ICONS[p.avatar]}</span><span class="nm">${esc(p.name)}</span>
+    <button class="pcard" data-id="${esc(p.id)}"><span class="sv">${mySleigh(p)}</span><span class="nm">${esc(p.name)}</span>
     <span class="mini">${ic('🍪')}${p.cookies | 0}${ic('🥛')}${milk(p)}</span></button>`).join('') +
     `<button class="pcard add" id="addPlayer"><span class="addplus">+</span><span class="nm">New player</span></button>`;
   show('who');
@@ -402,7 +433,7 @@ function renderMap() {
     <div class="deco" style="left:${W / 2 + 110}px;top:${pts[n - 1][1] - 30}px;width:56px">${ICONS['🦌']}</div>
     <div class="deco" style="left:${W / 2 + 92}px;top:${pts[n - 1][1] - 205}px;width:44px">${ICONS['🎁']}</div>
     <div class="signpost" style="left:${W / 2}px;top:${pts[n - 1][1] - 205}px;background:#D22F3C;box-shadow:0 4px 0 #8E1C26">North Pole</div>
-    ${stones}<div class="walker"><div class="in">${ICONS[p.avatar]}</div></div></div>`;
+    ${stones}<div class="walker"><div class="in">${mySleigh(p)}</div></div></div>`;
   // The player marker stands on the newest open stone (or the last one played).
   const target = Math.min(fr, n - 1);
   const wk = inner.querySelector('.walker');
@@ -542,7 +573,7 @@ function sizeLetters() {
 }
 function renderLearn() {
   const { L, page } = LS, N = L.words.length, p = me();
-  p.inProgress = { li: LS.li, learn: true, page }; save();
+  bank(p); p.inProgress = { li: LS.li, learn: true, page }; save();
   $('#lPrev').disabled = page === 0;
   $('#lNext').classList.remove('ready');
   $('#lNext').hidden = page >= N; $('#lAgain').hidden = page >= N;
@@ -623,9 +654,10 @@ $('#skipLearn').onclick = () => { if (!LS) return; sfx.tap(); synth?.cancel(); c
 /* ---------------- Play ---------------- */
 let G = null;
 function startLevel(li, fresh, intro) {
-  const L = LEVELS[li], ip = resumable(me());
-  G = { li, L, order: shuffle(L.words.map((_, i) => i)), idx: 0, score: 0, miss: 0, busy: false, results: [], intro };
-  if (!fresh && ip && ip.li === li) Object.assign(G, { order: ip.order, idx: ip.idx, score: ip.score | 0, results: Array.isArray(ip.results) ? ip.results : [] });
+  const p = me(), L = LEVELS[li], ip = resumable(p);
+  G = { li, L, order: shuffle(L.words.map((_, i) => i)), idx: 0, score: 0, pre: 0, miss: 0, busy: false, results: [], intro };
+  if (!fresh && ip && ip.li === li && !ip.learn) Object.assign(G, { order: ip.order, idx: ip.idx, score: ip.score | 0, pre: ip.v ? ip.pre | 0 : ip.score | 0, results: Array.isArray(ip.results) ? ip.results : [] });
+  else { bank(p); delete p.inProgress; save(); }
   $('#play').style.setProperty('--c', L.color);
   $('#lvlIcon').innerHTML = ICONS[L.icon]; $('#lvlName').textContent = L.en;
   renderDash();
@@ -638,7 +670,7 @@ function startLevel(li, fresh, intro) {
 function round() {
   const { L, order, idx } = G;
   if (idx >= order.length) return finish();
-  me().inProgress = { li: G.li, order, idx, score: G.score, results: G.results }; save();
+  me().inProgress = { v: 2, li: G.li, order, idx, score: G.score, pre: G.pre, results: G.results }; save();
   const t = order[idx], tIcon = L.words[t][1];
   const n = Math.min(S.settings.choices, L.words.length);
   const others = shuffle(L.words.map((_, i) => i).filter(i => i !== t && L.words[i][1] !== tIcon)).slice(0, n - 1);
@@ -741,7 +773,7 @@ $('#arena').addEventListener('click', e => {
     sfx.ding();
     const r = tile.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top + r.height / 2, first ? 40 : 26);
-    if (first) { G.score++; const p = me(); p.cookies = (p.cookies | 0) + 1; (p.known ||= {})[G.L.id + ':' + word] = 1; save(); flyCookie(tile); fireworks(3); }
+    if (first) { G.score++; const p = me(); (p.known ||= {})[G.L.id + ':' + word] = 1; p.inProgress.score = G.score; save(); flyCookie(tile); fireworks(3); }
     const line = !first ? fresh(RETRY) : STREAK[G.streak] || (Math.random() < .3 ? fresh(NAMED(me().name)) : fresh(PRAISE));
     cheer(line);
     drawDots();
@@ -764,11 +796,42 @@ $('#arena').addEventListener('click', e => {
 $('#say').addEventListener('click', e => { e.stopPropagation(); audio(); say(G.L.words[G.target][0]); });
 $('#backBtn').onclick = () => { sfx.tap(); synth?.cancel(); G.left = true; turnPage(-1, () => openMap()); };
 
+// End of a level: the cookies and milk just won jump one by one into the back of the sleigh.
+function loadSleigh(box, p, ck0, mk0, gotCk, gotMk) {
+  const tk = box.dataset.tk = String(Math.random());
+  let ck = ck0, mk = mk0;
+  const counts = () => { box.querySelector('.ck b').textContent = ck; box.querySelector('.mk b').textContent = mk; };
+  box.querySelector('.ck .ic').innerHTML = ICONS['🍪']; box.querySelector('.mk .ic').innerHTML = ICONS['🥛'];
+  box.querySelector('.lsl').innerHTML = sleighHTML(p.avatar, ck, mk); counts();
+  const gain = box.querySelector('.lgain');
+  gain.innerHTML = [...Array(gotCk)].map(() => `<span class="gi">${ICONS['🍪']}</span>`).join('') + [...Array(gotMk)].map(() => `<span class="gi mk">${ICONS['🥛']}</span>`).join('');
+  gain.hidden = !(gotCk + gotMk);
+  if (!(gotCk + gotMk)) return;
+  const items = [...gain.children], step = Math.max(110, Math.min(220, 2600 / items.length));
+  items.forEach((it, k) => setTimeout(() => {
+    if (box.dataset.tk !== tk || box.closest('.ov').hidden) return;
+    const a = it.getBoundingClientRect(), b = box.querySelector('.sl-load').getBoundingClientRect();
+    const el = document.createElement('div'); el.className = 'flyck small'; el.innerHTML = it.innerHTML;
+    document.body.appendChild(el); it.style.visibility = 'hidden';
+    const x0 = a.left + a.width / 2 - 20, y0 = a.top + a.height / 2 - 20, x1 = b.left + b.width / 2 - 20, y1 = b.top + b.height * .6 - 20;
+    const anim = el.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 70}px) rotate(160deg)`, offset: .5 },
+      { transform: `translate(${x1}px,${y1}px) rotate(330deg) scale(.6)` }], { duration: 650, easing: 'ease-in-out' });
+    anim.onfinish = () => {
+      el.remove();
+      if (it.classList.contains('mk')) mk++; else ck++;
+      counts(); tone(700 * Math.pow(2, Math.min(k, 24) / 24), 0, .09, 'sine', .07);
+      const sl = box.querySelector('.lsl'); sl.innerHTML = sleighHTML(p.avatar, ck, mk);
+      sl.classList.remove('bump'); void sl.offsetWidth; sl.classList.add('bump');
+      if (k === items.length - 1) { sfx.ding(); renderDash(); const r = sl.getBoundingClientRect(); burst(r.left + r.width * .3, r.top + r.height * .3, 30); }
+    };
+  }, 1400 + k * step));
+}
 function finish() {
   const p = me(), { L, li, score } = G, total = L.words.length;
   const stars = score / total >= .9 ? 3 : score / total >= .6 ? 2 : 1;
   const prev = p.levels[L.id];
-  const firstTime = !prev, milkBefore = milk(p), reachBefore = reach(p);
+  const firstTime = !prev, milkBefore = milk(p), reachBefore = reach(p), ckBefore = p.cookies | 0, gotCk = Math.max(0, score - (G.pre | 0));
+  p.cookies = ckBefore + gotCk; G.pre = score;
   delete p.inProgress;
   p.levels[L.id] = { best: Math.max(score, prev?.best || 0), stars: Math.max(stars, prev?.stars || 0), plays: (prev?.plays || 0) + 1 };
   save();
@@ -776,17 +839,14 @@ function finish() {
   sfx.fanfare(); rain(1800);
   if (li === LEVELS.length - 1 && firstTime) {
     $('#final .santa').innerHTML = ICONS['🎅'];
-    $('#final .ic.ck').innerHTML = ICONS['🍪']; $('#finalPts').textContent = p.cookies | 0;
-    $('#final .ic.mk').innerHTML = ICONS['🥛']; $('#finalMilk').textContent = milk(p);
     overlay('final', true); rain(6000, true);
+    loadSleigh($('#final .load'), p, ckBefore, milkBefore, gotCk, gotMilk);
     setTimeout(() => say(EN(`Ho ho ho! Thank you for all the milk and cookies, ${p.name}! You made it!`), IT('Buon Natale!')), 700);
     return;
   }
   $('#win .bigstars').innerHTML = [1, 2, 3].map(k => `<span class="${stars >= k ? '' : 'off'}" style="animation-delay:${.15 + k * .18}s">${ICONS['⭐']}</span>`).join('');
   $('#winTitle').textContent = stars === 3 ? 'Amazing!' : stars === 2 ? 'Great job!' : 'Well done!';
-  $('#win .big-score .ic').innerHTML = ICONS['🍪'];
-  $('#winScore').textContent = score; $('#winOf').textContent = ` ${score === 1 ? 'cookie' : 'cookies'}`;
-  $('#winMilk').innerHTML = gotMilk ? `${ic('🥛')}+${gotMilk} milk` : ''; $('#winMilk').hidden = !gotMilk;
+  loadSleigh($('#win .load'), p, ckBefore, milkBefore, gotCk, gotMilk);
   const ni = li + 1, last = ni === LEVELS.length - 1;
   let note = '';
   if (ni < LEVELS.length) {
@@ -796,7 +856,7 @@ function finish() {
   if (!note && prev && score > prev.best) note = 'New best score!';
   $('#winNote').textContent = note;
   overlay('win', true);
-  const treats = `You won ${score} ${score === 1 ? 'cookie' : 'cookies'}${gotMilk ? ` and ${gotMilk} ${gotMilk === 1 ? 'glass' : 'glasses'} of milk` : ''}!`;
+  const treats = `You won ${gotCk} ${gotCk === 1 ? 'cookie' : 'cookies'}${gotMilk ? ` and ${gotMilk} ${gotMilk === 1 ? 'glass' : 'glasses'} of milk` : ''}!`;
   setTimeout(() => say(EN(`${$('#winTitle').textContent} ${p.name}! ${treats} ${note}`)), 600);
 }
 $('#nextBtn').onclick = () => { sfx.tap(); overlay('win', false); turnPage(1, () => openMap()); };
