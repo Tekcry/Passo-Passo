@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passo Passo</title>
+<meta name="claude:search" content="Passo Passo is a picture game that teaches young children their first Italian words, with the rest of the game in English. An Italian word appears in the middle of the screen and is read aloud; the child taps the matching picture around it and earns a point for each right first try. Levels sit on a stepping-stone trail from home to Santa, each unlocking the next, and each child has a saved profile; like a vocabulary flashcard or matching game.">
+<meta name="theme-color" content="#14A39A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Passo Passo">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="who" class="screen">
+  <div class="whoTop">
+    <h1>Passo Passo</h1>
+    <p class="tag">Hop your way to Santa, one Italian word at a time</p>
+    <p class="sub">Who’s playing today?</p>
+  </div>
+  <div id="players"></div>
+</section>
+
+<section id="map" class="screen" hidden>
+  <header class="bar">
+    <button id="meBtn" class="chip me" aria-label="Change player"><span class="av"></span><span class="nm"></span></button>
+    <span class="grow"></span>
+    <div class="chip pts" aria-label="Points"><span class="ic"></span><b id="totalPts">0</b></div>
+    <button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </header>
+  <div id="mapScroll"><div id="mapInner"></div></div>
+</section>
+
+<section id="play" class="screen" hidden>
+  <header class="bar">
+    <button id="backBtn" class="round" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="chip lvl"><span class="ic" id="lvlIcon"></span><span id="lvlName"></span></div>
+    <span class="grow"></span>
+    <div class="chip pts" id="scoreChip" aria-label="Points"><span class="ic"></span><b id="score">0</b></div>
+  </header>
+  <div id="dots"></div>
+  <div id="arena">
+    <div id="card"><div id="word" lang="it"></div><button id="say" aria-label="Hear the word"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+  </div>
+</section>
+
+<div id="win" class="ov" hidden>
+  <div class="panel">
+    <div class="bigstars"></div>
+    <h2 id="winTitle">Great job!</h2>
+    <p class="big-score"><span class="ic"></span><b id="winScore">0</b><span id="winOf"></span></p>
+    <p id="winNote" class="note"></p>
+    <div class="btns">
+      <button id="againBtn" class="btn alt">Play again</button>
+      <button id="nextBtn" class="btn">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="final" class="ov" hidden>
+  <div class="panel festive">
+    <div class="santa"></div>
+    <h2>You made it!</h2>
+    <p class="lead">You reached Santa!</p>
+    <p class="big-score"><span class="ic"></span><b id="finalPts">0</b></p>
+    <div class="btns"><button id="finalBtn" class="btn">Back to the map</button></div>
+  </div>
+</div>
+
+<div id="newPlayer" class="ov" hidden>
+  <form class="panel" id="npForm">
+    <h2>New player</h2>
+    <label class="lbl" for="npName">What’s your name?</label>
+    <input id="npName" maxlength="14" autocomplete="off" placeholder="Name">
+    <p class="lbl">Pick your buddy</p>
+    <div id="npAvatars"></div>
+    <div class="btns">
+      <button type="button" id="npCancel" class="btn alt">Cancel</button>
+      <button type="submit" class="btn">Let’s go!</button>
+    </div>
+  </form>
+</div>
+
+<div id="settings" class="ov" hidden>
+  <div class="panel left">
+    <h2>Settings</h2>
+    <p class="lbl">Pictures per word</p>
+    <div class="seg" id="segChoices"><button data-n="4">4</button><button data-n="6">6</button><button data-n="8">8</button></div>
+    <label class="tog"><input type="checkbox" id="optVoice"><span>Read the words aloud</span></label>
+    <p id="voiceNote" class="note" hidden>This device has no Italian voice installed, so words may be read with the wrong accent. Add an Italian voice in the device’s text-to-speech settings (on iPad/iPhone: Settings → Accessibility → Spoken Content → Voices → Italian).</p>
+    <label class="tog"><input type="checkbox" id="optSfx"><span>Sounds and effects</span></label>
+    <h3>For parents</h3>
+    <label class="tog"><input type="checkbox" id="optUnlock"><span>Unlock all levels for this player</span></label>
+    <div class="btns wrap">
+      <button id="resetBtn" class="btn alt small">Reset progress</button>
+      <button id="delBtn" class="btn alt small danger">Delete player</button>
+    </div>
+    <p class="note">Progress is saved on this device. Adding the game to the Home Screen keeps it safe and lets it work offline.</p>
+    <p class="note credit">Pictures: original drawings and <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji</a> by Twitter, Inc. and other contributors, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a>. Font: Fredoka (SIL Open Font License).</p>
+    <div class="btns"><button id="closeSettings" class="btn">Done</button></div>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script src="data.js"></script>
+<script src="icons.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
