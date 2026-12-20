@@ -40,8 +40,8 @@ const SL_BACK = '<svg class="sl-back" viewBox="0 0 160 100" aria-hidden="true"><
 const SL_FRONT = '<svg class="sl-front" viewBox="0 0 160 100" aria-hidden="true">' +
   '<path d="M38 74V87M104 74V87" stroke="#D99A00" stroke-width="5" stroke-linecap="round"/>' +
   '<path d="M20 87H122Q149 87 151 72Q152 63 143 65" fill="none" stroke="#FFC12E" stroke-width="5.5" stroke-linecap="round"/>' +
-  '<path d="M8 36Q8 30 14 30H64Q72 30 73 38L74 48H120Q130 48 134 40Q140 28 150 31Q158 35 152 46Q144 76 112 76H30Q8 76 8 58Z" fill="#D7263D"/>' +
-  '<path d="M8 36Q8 30 14 30H64Q72 30 73 38L74 48H120Q130 48 134 40Q140 28 150 31" fill="none" stroke="#FFC12E" stroke-width="3.5" stroke-linejoin="round"/>' +
+  '<path d="M8 36Q8 30 14 30H64Q72 30 73 38L74 57H118Q130 57 134 42Q140 28 150 31Q158 35 152 46Q144 76 112 76H30Q8 76 8 58Z" fill="#D7263D"/>' +
+  '<path d="M8 36Q8 30 14 30H64Q72 30 73 38L74 57H118Q130 57 134 42Q140 28 150 31" fill="none" stroke="#FFC12E" stroke-width="3.5" stroke-linejoin="round"/>' +
   '<path d="M12 63Q14 69 30 69H112Q137 69 146 47" fill="none" stroke="#FFC12E" stroke-width="3" stroke-linecap="round"/>' +
   '<circle cx="40" cy="51" r="7" fill="none" stroke="#FFC12E" stroke-width="2.5"/><circle cx="40" cy="51" r="2.5" fill="#FFC12E"/>' +
   '<circle cx="104" cy="60" r="4" fill="#FFC12E"/></svg>';
@@ -56,12 +56,47 @@ function cargo(ck, mk) {
     return `<span class="ci" style="left:${x}%;bottom:${y}%;transform:rotate(${((i * 37) % 30) - 15}deg)">${ICONS[isMilk ? '🥛' : '🍪']}</span>`;
   }).join('');
 }
-const sleighHTML = (avatar, ck, mk) => `<div class="sleigh">${SL_BACK}<div class="sl-load">${cargo(ck, mk)}</div><div class="sl-av">${ICONS[avatar]}</div>${SL_FRONT}</div>`;
+/* ---- Buddies: each animal's head (Twemoji) on an original drawn body that waves, bobs and steps ---- */
+// [body, belly, arms and legs, feet, tail]
+const BODY = {
+  '🐻': ['#C1694F', '#D99E82', '#C1694F', '#8A4630', 'stub'], '🐰': ['#99AAB5', '#F5F8FA', '#99AAB5', '#CCD6DD', 'puff'],
+  '🦊': ['#F18F26', '#FFE8C6', '#F18F26', '#272B2B', 'fox'], '🐱': ['#FFCC4D', '#FEE7B8', '#FFCC4D', '#F18F26', 'cat'],
+  '🐶': ['#D99E82', '#F4C7B5', '#D99E82', '#662113', 'dog'], '🐼': ['#F5F8FA', '#FFFFFF', '#272B2B', '#272B2B', 'stub'],
+  '🐸': ['#77B255', '#C6E5B3', '#77B255', '#5C913B', ''], '🦄': ['#F5F8FA', '#FFFFFF', '#E1E8ED', '#9266CC', 'uni'],
+  '🐨': ['#99AAB5', '#CCD6DD', '#99AAB5', '#66757F', ''], '🐯': ['#FFCC4D', '#FFFFFF', '#FFCC4D', '#272B2B', 'tiger'],
+  '🐧': ['#292F33', '#F5F8FA', '#292F33', '#FFAC33', ''], '🦁': ['#FFCC4D', '#FFE8B6', '#FFCC4D', '#C1694F', 'lion'],
+};
+const TAIL = {
+  stub: (b, f) => `<circle cx="73" cy="66" r="6" fill="${f}"/>`,
+  puff: () => `<circle cx="74" cy="66" r="8" fill="#fff"/><circle cx="74" cy="66" r="8" fill="none" stroke="#CCD6DD" stroke-width="1.5"/>`,
+  fox: b => `<path d="M68 64Q94 72 97 42Q88 54 72 54Z" fill="${b}"/><path d="M97 42Q93 50 89 53Q95 52 97 42Z" fill="#fff"/>`,
+  cat: b => `<path d="M70 66Q92 68 90 44" fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round"/><circle cx="90" cy="44" r="4" fill="#F18F26"/>`,
+  dog: b => `<path d="M70 64Q88 64 92 50" fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round"/>`,
+  uni: () => `<path d="M70 62Q94 66 92 40" fill="none" stroke="#9266CC" stroke-width="9" stroke-linecap="round"/><path d="M72 64Q90 64 88 48" fill="none" stroke="#F4ABBA" stroke-width="4" stroke-linecap="round"/>`,
+  tiger: b => `<path d="M70 66Q92 68 90 44" fill="none" stroke="${b}" stroke-width="7" stroke-linecap="round"/><path d="M86 62l5-3M89 54l5-1M89 47h5" stroke="#272B2B" stroke-width="2.5" stroke-linecap="round"/>`,
+  lion: b => `<path d="M70 66Q92 68 90 46" fill="none" stroke="${b}" stroke-width="6" stroke-linecap="round"/><circle cx="90" cy="44" r="6" fill="#662113"/>`,
+};
+function buddyHTML(a) {
+  const [b, bl, limb, f, tail] = BODY[a] || BODY['🐻'];
+  const stripes = a === '🐯' ? '<path d="M27 38l8 3M26 48l8 2M73 38l-8 3M74 48l-8 2" stroke="#272B2B" stroke-width="3" stroke-linecap="round"/>' : '';
+  return `<div class="buddy"><svg class="bd" viewBox="0 0 100 90" aria-hidden="true">${tail ? TAIL[tail](b, f) : ''}
+    <g class="leg l"><path d="M40 60V78" stroke="${limb}" stroke-width="13" stroke-linecap="round"/><ellipse cx="38" cy="83" rx="10" ry="6" fill="${f}"/></g>
+    <g class="leg r"><path d="M60 60V78" stroke="${limb}" stroke-width="13" stroke-linecap="round"/><ellipse cx="62" cy="83" rx="10" ry="6" fill="${f}"/></g>
+    <ellipse cx="50" cy="42" rx="25" ry="27" fill="${b}"/><ellipse cx="50" cy="48" rx="15" ry="18" fill="${bl}"/>${stripes}
+    <g class="arm l"><path d="M29 30L20 52" stroke="${limb}" stroke-width="12" stroke-linecap="round"/></g>
+    <g class="arm r"><path d="M71 30L86 9" stroke="${limb}" stroke-width="12" stroke-linecap="round"/></g>
+  </svg><div class="hd">${ICONS[a]}</div></div>`;
+}
+
+// A red-nosed reindeer (original drawing) pulls the sleigh.
+const DEER = '<svg class="deer" viewBox="0 0 100 90" aria-hidden="true"><path d="M66 18Q62 8 56 3M62 10L55 11M60 6L57 1M76 16Q80 6 86 2M80 8L87 9M83 4L87 0" fill="none" stroke="#6B3E1E" stroke-width="3" stroke-linecap="round"/><path d="M24 58L19 82M32 60L30 84M58 58L66 80M50 60L52 84" stroke="#7A4A28" stroke-width="6" stroke-linecap="round"/><path d="M19 82l-1 4M30 84v3M66 80l2 4M52 84v3" stroke="#3B2414" stroke-width="6" stroke-linecap="round"/><ellipse cx="40" cy="50" rx="27" ry="14" fill="#A0663A"/><ellipse cx="41" cy="57" rx="18" ry="6" fill="#C8956A"/><path d="M14 44q-6-4-3-9q5 1 6 7z" fill="#F4EBDD"/><path d="M54 42Q60 30 66 22L78 26Q72 38 66 50Z" fill="#A0663A"/><ellipse cx="74" cy="22" rx="12" ry="9" fill="#A0663A"/><ellipse cx="84" cy="25" rx="7" ry="5.5" fill="#C8956A"/><ellipse cx="66" cy="14" rx="3" ry="6" transform="rotate(-40 66 14)" fill="#7A4A28"/><circle cx="75" cy="19" r="2.2" fill="#22313B"/><circle cx="91" cy="24" r="4.8" fill="#E8322B"/><circle cx="92.5" cy="22.5" r="1.4" fill="#fff" opacity=".8"/><path d="M56 40Q63 46 70 38" fill="none" stroke="#D7263D" stroke-width="5" stroke-linecap="round"/><circle cx="63" cy="45" r="3" fill="#FFC12E"/></svg>';
+const REINS = '<svg class="reins" viewBox="0 0 270 100" aria-hidden="true"><path d="M142 44Q190 66 228 50" fill="none" stroke="#6B3E1E" stroke-width="2.5" stroke-linecap="round"/><path d="M146 58Q196 70 222 58" fill="none" stroke="#6B3E1E" stroke-width="2.5" stroke-linecap="round"/><circle cx="178" cy="58" r="2.6" fill="#FFC12E"/><circle cx="196" cy="58" r="2.6" fill="#FFC12E"/></svg>';
+const sleighHTML = (avatar, ck, mk) => `<div class="team">${REINS}<div class="sleigh">${SL_BACK}<div class="sl-load">${cargo(ck, mk)}</div><div class="sl-av">${buddyHTML(avatar)}</div>${SL_FRONT}</div>${DEER}</div>`;
 const mySleigh = p => sleighHTML(p.avatar, p.cookies | 0, milk(p));
 // A level left half way through, kept so the child carries on from the same word.
 const resumable = p => {
   const ip = p?.inProgress, L = ip && LEVELS[ip.li];
-  if (L && ip.learn) return ip.page >= 0 && ip.page <= L.words.length ? ip : null;
+  if (L && ip.learn) return null;
   return L && Array.isArray(ip.order) && ip.order.length === L.words.length && ip.idx > 0 && ip.idx < ip.order.length ? ip : null;
 };
 
@@ -322,7 +357,7 @@ $('#players').addEventListener('click', e => {
   if (b.id === 'addPlayer') return openNewPlayer();
   S.current = b.dataset.id; save();
   const ip = resumable(me()), hi = `Welcome back, ${me().name}!`;
-  if (ip) openBook(ip.li, () => ip.learn ? startLearn(ip.li, ip.page, hi) : startLevel(ip.li, false, hi));
+  if (ip) openBook(ip.li, () => startLevel(ip.li, false, hi));
   else turnPage(1, () => { say(EN(`Hi ${me().name}!`)); openMap(); });
 });
 
@@ -332,7 +367,7 @@ function openNewPlayer() {
   const used = new Set(S.players.map(p => p.avatar));
   npAvatar = AVATARS.find(a => !used.has(a)) || AVATARS[0];
   $('#npName').value = '';
-  $('#npAvatars').innerHTML = AVATARS.map(a => `<button type="button" data-a="${a}" class="${a === npAvatar ? 'on' : ''}" aria-label="Buddy">${ICONS[a]}</button>`).join('');
+  $('#npAvatars').innerHTML = AVATARS.map(a => `<button type="button" data-a="${a}" class="${a === npAvatar ? 'on' : ''}" aria-label="Buddy">${buddyHTML(a)}</button>`).join('');
   overlay('newPlayer', true);
   setTimeout(() => $('#npName').focus(), 100);
 }
@@ -419,7 +454,7 @@ function renderMap() {
   const stones = LEVELS.map((l, i) => {
     const r = p.levels[l.id], open = isOpen(p, i), last = i === n - 1;
     const cls = ['stone', open ? '' : 'locked', i === fr && open && !r ? 'current' : '', last ? 'final' : ''].join(' ');
-    const going = ip && ip.li === i ? `<span class="resume" title="Carry on">${ip.learn ? 'Learning' : ip.idx + '/' + l.words.length}</span>` : '';
+    const going = ip && ip.li === i ? `<span class="resume" title="Carry on">${ip.idx + '/' + l.words.length}</span>` : '';
     return `<button class="${cls}" data-i="${i}" style="left:${pts[i][0]}px;top:${pts[i][1]}px;--c:${l.color}" aria-label="${esc(l.en)}${open ? '' : ' (locked)'}">
       <span class="disc">${ic(l.icon)}${open ? '' : `<span class="lockb">${ICONS['🔒']}</span>`}${going}</span>
       <span class="name">${last ? 'Santa' : esc(l.en)}</span>
@@ -464,8 +499,7 @@ $('#mapInner').addEventListener('click', e => {
     say(EN(i > frontier(p) ? 'Finish the other books first!' : lockedText(needs(p, i), i) + ' Play a book again to earn more!')); return;
   }
   sfx.tap();
-  const ip = resumable(p);
-  openBook(i, () => (ip && ip.li === i && !ip.learn) ? startLevel(i) : startLearn(i, ip && ip.li === i ? ip.page : 0));
+  openBook(i, () => startLevel(i));
 });
 const plural = (n, one, many) => `${n} more ${n === 1 ? one : many}`;
 function lockedText(n, i) {
@@ -513,7 +547,7 @@ async function openBook(li, then) {
 let resizeT;
 addEventListener('resize', () => {
   sizeFx(); clearTimeout(resizeT);
-  resizeT = setTimeout(() => { if (!$('#map').hidden) renderMap(); if (!$('#play').hidden) layout(); if (!$('#learn').hidden) sizeLetters(); }, 120);
+  resizeT = setTimeout(() => { if (!$('#map').hidden) renderMap(); if (!$('#play').hidden) layout(); }, 120);
 });
 
 /* ---------------- My words: every word, coloured in once it was got right first time ---------------- */
@@ -541,115 +575,6 @@ $('#dictScroll').addEventListener('click', e => {
 });
 $('#dictBtn').onclick = () => { if (turning || booking) return; audio(); sfx.tap(); turnPage(1, openDict); };
 $('#dictBack').onclick = () => { sfx.tap(); synth?.cancel(); turnPage(-1, () => openMap()); };
-
-/* ---------------- Learn: a picture book of the level's words ---------------- */
-// One page per word: picture, English first, then the Italian word spelt out letter by letter and said aloud.
-// The last page recaps every word and starts the game.
-let LS = null;
-function startLearn(li, page = 0, intro) {
-  const L = LEVELS[li], p = me();
-  LS = { li, L, page: Math.min(page, L.words.length), intro };
-  $('#learn').style.setProperty('--c', L.color);
-  $('#learnIcon').innerHTML = ICONS[L.icon]; $('#learnName').textContent = L.en;
-  renderDash();
-  $('#skipLearn').hidden = !(p.learned && p.learned[L.id]);
-  show('learn');
-  renderLearn();
-}
-function spellHTML(word) {
-  const m = word.match(/^(Il|Lo|La|I|Gli|Le|L’)\s?(.*)$/), artLen = m ? m[1].length : 0;
-  let k = 0;
-  return word.split(' ').map(w => `<span class="sw">${[...w].map(ch => {
-    const art = k < artLen; k++;
-    return `<span class="lt${ch === '’' ? ' ap' : ''}${art ? ' art' : ''}">${esc(ch)}</span>`;
-  }).join('')}</span>`).join('');
-}
-function sizeLetters() {
-  const sp = $('#lpage .spell'); if (!sp) return;
-  const longest = Math.max(...[...sp.querySelectorAll('.sw')].map(w => w.children.length));
-  const avail = Math.min($('#lpage').clientWidth - 40, 760);
-  const ls = Math.max(22, Math.min(54, avail / longest - 5, $('#lpage').clientHeight * .085));
-  $('#lpage').style.setProperty('--ls', ls + 'px');
-}
-function renderLearn() {
-  const { L, page } = LS, N = L.words.length, p = me();
-  bank(p); p.inProgress = { li: LS.li, learn: true, page }; save();
-  $('#lPrev').disabled = page === 0;
-  $('#lNext').classList.remove('ready');
-  $('#lNext').hidden = page >= N; $('#lAgain').hidden = page >= N;
-  const tk = LS.token = {};
-  const alive = () => LS && LS.token === tk && !$('#learn').hidden;
-  if (page >= N) {
-    // Last page: everything learnt, time to play.
-    $('#lpage').innerHTML = `<p class="endTitle">You learned ${N} Italian words!</p>
-      <div class="recap">${L.words.map(([w, i, en], k) => `<button type="button" data-k="${k}" style="animation-delay:${(.3 + k * .04).toFixed(2)}s">${ic(i)}<span lang="it">${esc(w)}</span><small>${esc(en)}</small></button>`).join('')}</div>
-      <button id="letsPlay" class="btn">Let’s play!</button>
-      <span class="lp-num">The end</span>`;
-    p.learned = Object.assign(p.learned || {}, { [L.id]: true }); save();
-    const li = LS.li;
-    $('#lpage .recap').onclick = e => { const b = e.target.closest('button'); if (!b) return; audio(); const [w, , en] = L.words[+b.dataset.k]; say(IT(w), EN(en)); };
-    $('#letsPlay').onclick = () => { sfx.tap(); synth?.cancel(); LS = null; turnPage(1, () => startLevel(li, true)); };
-    setTimeout(() => { if (alive()) { sfx.fanfare(); rain(1200); say(EN(`Great listening, ${p.name}! Now let's play the game!`, { pitch: 1.2 })); } }, 700);
-    return;
-  }
-  const [word, icon, meaning] = L.words[page];
-  const m = word.match(/^(Il|Lo|La|I|Gli|Le|L’)\s?(.*)$/);
-  const full = m ? `<span class="art">${esc(m[1])}</span>${m[1].endsWith('’') ? '' : '&nbsp;'}${esc(m[2])}` : esc(word);
-  $('#lpage').innerHTML = `
-    <div class="lp-pic" role="button" aria-label="Hear the Italian word">${ic(icon)}</div>
-    <div class="lp-en"><span class="lab en">English</span><div class="row"><b>${esc(meaning)}</b>${spk('en', meaning)}</div></div>
-    <div class="lp-it"><span class="lab it">Italian</span><div class="spell" lang="it">${spellHTML(word)}</div><div class="row lp-row"><div class="lp-word" lang="it">${full}</div>${spk('it', word)}</div></div>
-    <span class="lp-num">${page + 1} of ${N}</span>`;
-  sizeLetters();
-  $('#lpage .lp-pic').onclick = () => { const el = $('#lpage .lp-pic'); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); say(IT(word)); };
-  (async () => {
-    const intro = LS.intro; LS.intro = null;
-    await wait(intro ? 400 : 900); if (!alive()) return;
-    $('#lpage .lp-en').classList.add('on');
-    await say(...(intro ? [EN(intro)] : []), EN(meaning, { pitch: 1.15 })); if (!alive()) return;
-    await wait(250); if (!alive()) return;
-    $('#lpage .lp-it').classList.add('on');
-    const tiles = [...document.querySelectorAll('#lpage .lt')];
-    for (let i = 0; i < tiles.length; i++) {
-      await wait(i ? 120 : 200); if (!alive()) return;
-      tiles[i].classList.add('on'); tone(520 * Math.pow(2, Math.min(i, 14) / 12), 0, .12, 'triangle', .08);
-    }
-    await wait(300); if (!alive()) return;
-    $('#lpage .lp-row').classList.add('on'); sfx.ding();
-    await say(IT(word)); if (!alive()) return;
-    await wait(400); if (!alive()) return;
-    await say(EN('Say it with me!', { pitch: 1.25 })); if (!alive()) return;
-    await wait(300); if (!alive()) return;
-    await say(IT(word, { rate: .7 })); if (!alive()) return;
-    $('#lNext').classList.add('ready');
-  })();
-}
-function learnTurn(dir) {
-  if (!LS || turning) return;
-  const np = LS.page + dir;
-  if (np < 0 || np > LS.L.words.length) return;
-  synth?.cancel(); sfx.tap();
-  turnPage(dir, () => { LS.page = np; renderLearn(); });
-}
-$('#lNext').onclick = () => learnTurn(1);
-$('#lPrev').onclick = () => learnTurn(-1);
-$('#lAgain').onclick = () => { if (!LS) return; audio(); const [w, , en] = LS.L.words[LS.page]; say(EN(en), IT(w), IT(w, { rate: .7 })); };
-$('#learnBack').onclick = () => { sfx.tap(); synth?.cancel(); LS = null; turnPage(-1, () => openMap()); };
-$('#skipLearn').onclick = () => { if (!LS) return; sfx.tap(); synth?.cancel(); const li = LS.li; LS = null; turnPage(1, () => startLevel(li, true)); };
-// Swipe pages like a book, or use the arrow keys.
-{
-  let x0 = null, y0 = 0;
-  $('#learn').addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; });
-  $('#learn').addEventListener('pointerup', e => {
-    if (x0 === null) return;
-    const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) learnTurn(dx < 0 ? 1 : -1);
-  });
-  addEventListener('keydown', e => {
-    if ($('#learn').hidden) return;
-    if (e.key === 'ArrowRight') learnTurn(1); else if (e.key === 'ArrowLeft') learnTurn(-1);
-  });
-}
 
 /* ---------------- Play ---------------- */
 let G = null;
@@ -754,7 +679,7 @@ function fitCard(maxW, maxH, slack = 30) {
   card.style.maxWidth = maxW + 'px';
   let fs = Math.min(56, Math.max(22, maxW / 6.5));
   word.style.fontSize = fs + 'px';
-  while (fs > 16 && (word.scrollWidth > word.clientWidth + 1 || card.offsetHeight > maxH + slack)) { fs -= 2; word.style.fontSize = fs + 'px'; }
+  while (fs > 16 && (word.scrollWidth > word.clientWidth + 1 || word.offsetWidth > word.parentElement.clientWidth + 1 || card.offsetHeight > maxH + slack)) { fs -= 2; word.style.fontSize = fs + 'px'; }
 }
 $('#arena').addEventListener('click', e => {
   const tile = e.target.closest('.tile');
@@ -889,7 +814,7 @@ function twoTap(btn, label, action) {
   };
 }
 twoTap($('#resetBtn'), 'Reset progress', () => {
-  const p = me(); Object.assign(p, { levels: {}, cookies: 0, learned: {}, known: {} }); delete p.inProgress; delete p.lastReach;
+  const p = me(); Object.assign(p, { levels: {}, cookies: 0, known: {} }); delete p.inProgress; delete p.lastReach;
   save(); overlay('settings', false); openMap();
 });
 twoTap($('#delBtn'), 'Delete player', () => {

@@ -7,14 +7,14 @@ except the words being learnt: an Italian word appears in
 the middle of the screen and is read aloud in Italian, and the child taps the matching picture around it.
 
 - 12 topic levels ("books"), 202 everyday words, on a stepping-stone trail from home to Santa.
-- Tapping a book slides its cover in from the side; it opens onto a teaching session first: one page per word with
-  the picture, the English word, then the Italian word spelt out letter by letter and read aloud. Then the game.
+- Tapping a book slides its cover in from the side; it opens straight onto the game.
 - Speaker buttons next to every English and Italian word, so the child can hear either one again.
 - Every page change turns like a book page, including between questions.
 - Right first time: fireworks, a cheer, a tick in the tracker and a cookie that flies into the jar.
   The English meaning appears under the Italian word and is read aloud. Wrong first: a cross in the tracker.
 - Treats: 1 cookie per word right first time (replays earn more), 1 glass of milk per star (best stars per book).
-  The child's buddy rides a sleigh everywhere (dashboard, map trail, player cards). At the end of each level the
+  Each child picks an animal buddy with a full, animated body (it waves, bobs and steps). The buddy rides a
+  sleigh pulled by a red-nosed reindeer everywhere (dashboard, map trail, player cards). At the end of each level the
   cookies and milk just won jump into the back of the sleigh, and the pile grows with the child's totals.
 - A book opens only when the one before it is finished **and** the child has enough cookies
   (`COOKIE_NEED` in `game.js`: 0, 10, 20, 30, 45, 55, 65, 80, 90, 100, 110, 120). Santa also needs 22 milk
@@ -23,7 +23,7 @@ the middle of the screen and is read aloud in Italian, and the child taps the ma
   Italian names when tapped; the rest are greyed out.
 - Wrong taps say the Italian name of the picture tapped; after two misses the right picture glows.
 - One profile per child. Progress saves after every word: close the game mid-level and, next time the child
-  picks their profile, they carry on from the same word or teaching page.
+  picks their profile, they carry on from the same word.
 - Works offline once it has been opened once (service worker caches every file, including the font).
 - Parent settings (gear icon): 4, 6 or 8 pictures per word, voice on/off, sounds on/off,
   unlock all levels, reset progress, delete player.
