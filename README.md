@@ -6,12 +6,23 @@ A picture-matching game that teaches young children their first Italian words. E
 except the words being learnt: an Italian word appears in
 the middle of the screen and is read aloud in Italian, and the child taps the matching picture around it.
 
-- 12 topic levels, 207 everyday words, on a stepping-stone trail from home to Santa.
-- A level opens only when the one before it is finished. Santa (Christmas) is the final level.
-- 1 point for each word matched on the first try. 1-3 stars per level. Best scores are kept.
+- 12 topic levels ("books"), 202 everyday words, on a stepping-stone trail from home to Santa.
+- Tapping a book slides its cover in from the side; it opens onto a teaching session first: one page per word with
+  the picture, the English word, then the Italian word spelt out letter by letter and read aloud. Then the game.
+- Speaker buttons next to every English and Italian word, so the child can hear either one again.
+- Every page change turns like a book page, including between questions.
+- Right first time: fireworks, a cheer, a tick in the tracker and a cookie that flies into the jar.
+  The English meaning appears under the Italian word and is read aloud. Wrong first: a cross in the tracker.
+- Treats on the dashboard next to the child's buddy: 1 cookie per word right first time (replays earn more),
+  1 glass of milk per star (best stars per book).
+- A book opens only when the one before it is finished **and** the child has enough cookies
+  (`COOKIE_NEED` in `game.js`: 0, 10, 20, 30, 45, 55, 65, 80, 90, 100, 110, 120). Santa also needs 22 milk
+  (`MILK_NEED`). Locked books show what they need.
+- "My words": every word with its picture. Words got right first time are coloured in and say their English and
+  Italian names when tapped; the rest are greyed out.
 - Wrong taps say the Italian name of the picture tapped; after two misses the right picture glows.
 - One profile per child. Progress saves after every word: close the game mid-level and, next time the child
-  picks their profile, they carry on from the same word with the same score. The map shows how far in they are.
+  picks their profile, they carry on from the same word or teaching page.
 - Works offline once it has been opened once (service worker caches every file, including the font).
 - Parent settings (gear icon): 4, 6 or 8 pictures per word, voice on/off, sounds on/off,
   unlock all levels, reset progress, delete player.
@@ -49,7 +60,7 @@ device settings (iPad/iPhone: Settings -> Accessibility -> Spoken Content -> Voi
 - Pictures are original drawings in `src/custom/` (`c:name` in `data.js`) and emoji drawn with
   [Twemoji](https://github.com/jdecked/twemoji) (cached in `src/twemoji/`).
 - After changing either, run `python3 tools/build_icons.py` to regenerate `icons.js`.
-- After any change, raise the version in `sw.js` (`passo-passo-v4` -> `v5`). Devices pick up the new version
+- After any change, raise the version in `sw.js` (e.g. `passo-passo-v6` -> `v7`). Devices pick up the new version
   the next time the game is opened online, and use it from the launch after that.
 
 ## Credits and licences

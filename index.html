@@ -29,24 +29,51 @@
 
 <section id="map" class="screen" hidden>
   <header class="bar">
-    <button id="meBtn" class="chip me" aria-label="Change player"><span class="av"></span><span class="nm"></span></button>
+    <button id="meBtn" class="dash" aria-label="Change player"><span class="av"></span><span class="nm"></span><span class="tr ck"><span class="ic"></span><b>0</b></span><span class="tr mk"><span class="ic"></span><b>0</b></span></button>
     <span class="grow"></span>
-    <div class="chip pts" aria-label="Points"><span class="ic"></span><b id="totalPts">0</b></div>
+    <button id="dictBtn" class="chip dictb" aria-label="My words"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v15.5H7.5a1.25 1.25 0 0 0 0 2.5H20V22H7.5A2.5 2.5 0 0 1 5 19.5z"/><path fill="#fff" d="M9 6h8v2H9z"/></svg><span>My words</span></button>
     <button id="gear" class="round" aria-label="Settings"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
   </header>
   <div id="mapScroll"><div id="mapInner"></div></div>
 </section>
 
+<section id="dict" class="screen" hidden>
+  <header class="bar">
+    <button id="dictBack" class="round" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="chip lvl dchip"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v15.5H7.5a1.25 1.25 0 0 0 0 2.5H20V22H7.5A2.5 2.5 0 0 1 5 19.5z"/><path fill="#fff" d="M9 6h8v2H9z"/></svg><span class="lname">My words</span><b id="dictCount"></b></div>
+    <span class="grow"></span>
+    <div class="dash"><span class="av"></span><span class="nm"></span><span class="tr ck"><span class="ic"></span><b>0</b></span><span class="tr mk"><span class="ic"></span><b>0</b></span></div>
+  </header>
+  <div id="dictScroll"></div>
+</section>
+
+<section id="learn" class="screen" hidden>
+  <header class="bar">
+    <button id="learnBack" class="round" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></svg></button>
+    <div class="chip lvl"><span class="ic" id="learnIcon"></span><span id="learnName" class="lname"></span></div>
+    <span class="grow"></span>
+    <div class="dash"><span class="av"></span><span class="nm"></span><span class="tr ck"><span class="ic"></span><b>0</b></span><span class="tr mk"><span class="ic"></span><b>0</b></span></div>
+  </header>
+  <div id="lpage" class="paper"></div>
+  <footer class="lnav">
+    <span class="lside"></span>
+    <button id="lPrev" class="round big" aria-label="Previous page"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></svg></button>
+    <button id="lAgain" class="round big" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+    <button id="lNext" class="round big go" aria-label="Next page"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M9.5 5l7 7-7 7"/></svg></button>
+    <span class="lside r"><button id="skipLearn" class="chip skip" hidden aria-label="Skip to the game">Skip<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 6l8 6-8 6zM12 6l8 6-8 6z"/></svg></button></span>
+  </footer>
+</section>
+
 <section id="play" class="screen" hidden>
   <header class="bar">
     <button id="backBtn" class="round" aria-label="Back to the map"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M14.5 5l-7 7 7 7"/></svg></button>
-    <div class="chip lvl"><span class="ic" id="lvlIcon"></span><span id="lvlName"></span></div>
+    <div class="chip lvl"><span class="ic" id="lvlIcon"></span><span id="lvlName" class="lname"></span></div>
     <span class="grow"></span>
-    <div class="chip pts" id="scoreChip" aria-label="Points"><span class="ic"></span><b id="score">0</b></div>
+    <div class="dash"><span class="av"></span><span class="nm"></span><span class="tr ck"><span class="ic"></span><b>0</b></span><span class="tr mk"><span class="ic"></span><b>0</b></span></div>
   </header>
   <div id="dots"></div>
   <div id="arena">
-    <div id="card"><div id="word" lang="it"></div><button id="say" aria-label="Hear the word"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
+    <div id="card"><div class="cw"><div id="word" lang="it"></div><div id="eng" hidden></div></div><button id="say" aria-label="Hear the word"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></div>
   </div>
 </section>
 
@@ -55,7 +82,8 @@
     <div class="bigstars"></div>
     <h2 id="winTitle">Great job!</h2>
     <p class="big-score"><span class="ic"></span><b id="winScore">0</b><span id="winOf"></span></p>
-    <p id="winNote" class="note"></p>
+    <p id="winMilk" class="milkline" hidden></p>
+    <p id="winNote" class="note big"></p>
     <div class="btns">
       <button id="againBtn" class="btn alt">Play again</button>
       <button id="nextBtn" class="btn">Next</button>
@@ -67,8 +95,8 @@
   <div class="panel festive">
     <div class="santa"></div>
     <h2>You made it!</h2>
-    <p class="lead">You reached Santa!</p>
-    <p class="big-score"><span class="ic"></span><b id="finalPts">0</b></p>
+    <p class="lead">You brought Santa milk and cookies!</p>
+    <p class="big-score"><span class="ic ck"></span><b id="finalPts">0</b><span class="ic mk"></span><b id="finalMilk">0</b></p>
     <div class="btns"><button id="finalBtn" class="btn">Back to the map</button></div>
   </div>
 </div>

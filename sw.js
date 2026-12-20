@@ -1,7 +1,7 @@
 // Keeps the whole game on the device so it plays with no internet.
 // Files are served from the cache straight away and refreshed in the background,
 // so an update you publish shows up the next time the game is opened.
-const CACHE = 'passo-passo-v4';
+const CACHE = 'passo-passo-v6';
 const FILES = [
   './', 'index.html', 'style.css', 'data.js', 'icons.js', 'game.js', 'manifest.webmanifest',
   'fonts/fredoka-latin.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
